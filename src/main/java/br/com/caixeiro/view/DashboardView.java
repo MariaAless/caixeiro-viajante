@@ -10,6 +10,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Separator;
 
 public class DashboardView {
     private final BorderPane root;
@@ -49,6 +51,80 @@ public class DashboardView {
                 """);
 
         root.setTop(header);
+
+
+        // ===== LEFT: Painel de algoritmos =====
+
+        Label sidebarTitle = new Label("Configurações");
+        sidebarTitle.setStyle("""
+                -fx-font-size: 18px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #F1F5F9;
+                """);
+
+        Label algorithmLabel = new Label("Algoritmo");
+        algorithmLabel.setStyle("""
+                -fx-text-fill: #CBD5E1;
+                -fx-font-size: 13px;
+                """);
+
+        ComboBox<String> algorithmComboBox = new ComboBox<>();
+
+        algorithmComboBox.getItems().addAll(
+                "Dijkstra",
+                "Caixeiro Viajante"
+        );
+
+        algorithmComboBox.setPromptText("Selecione um algoritmo");
+        algorithmComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        Label originLabel = new Label("Cidade de origem");
+        originLabel.setStyle("""
+                -fx-text-fill: #CBD5E1;
+                -fx-font-size: 13px;
+                """);
+
+        Label originPlaceholder = new Label("As cidades serão carregadas do grafo");
+        originPlaceholder.setStyle("""
+                -fx-text-fill: #64748B;
+                -fx-font-size: 12px;
+                """);
+
+        Label destinationLabel = new Label("Cidade de destino");
+        destinationLabel.setStyle("""
+                -fx-text-fill: #CBD5E1;
+                -fx-font-size: 13px;
+                """);
+
+        Label destinationPlaceholder = new Label("As cidades serão carregadas do grafo");
+        destinationPlaceholder.setStyle("""
+                -fx-text-fill: #64748B;
+                -fx-font-size: 12px;
+                """);
+
+        Separator separator = new Separator();
+
+        VBox sidebar = new VBox(
+                12,
+                sidebarTitle,
+                separator,
+                algorithmLabel,
+                algorithmComboBox,
+                originLabel,
+                originPlaceholder,
+                destinationLabel,
+                destinationPlaceholder
+        );
+
+        sidebar.setPadding(new Insets(20));
+        sidebar.setPrefWidth(250);
+        sidebar.setStyle("""
+                -fx-background-color: #172438;
+                -fx-border-color: #26364D;
+                -fx-border-width: 0 1 0 0;
+                """);
+
+        root.setLeft(sidebar);
 
         // ===== CENTER: Área principal =====
 
