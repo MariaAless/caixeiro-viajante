@@ -198,6 +198,53 @@ public class DashboardView {
 
         root.setRight(resultsPanel);
 
+        // ===== BOTTOM: Controles da simulação =====
+
+        Button runButton = new Button("Executar simulação");
+        runButton.setStyle("""
+                -fx-background-color: #2563EB;
+                -fx-text-fill: white;
+                -fx-font-size: 13px;
+                -fx-font-weight: bold;
+                -fx-padding: 10 18;
+                -fx-background-radius: 6;
+                -fx-cursor: hand;
+                """);
+
+        Button clearButton = new Button("Limpar simulação");
+        clearButton.setStyle("""
+                -fx-background-color: #334155;
+                -fx-text-fill: #F1F5F9;
+                -fx-font-size: 13px;
+                -fx-padding: 10 18;
+                -fx-background-radius: 6;
+                -fx-cursor: hand;
+                """);
+
+        Label simulationStatus = new Label("Status: aguardando execução");
+        simulationStatus.setStyle("""
+                -fx-font-size: 12px;
+                -fx-text-fill: #94A3B8;
+                """);
+
+        HBox bottomControls = new HBox(
+                12,
+                runButton,
+                clearButton,
+                simulationStatus
+        );
+
+        bottomControls.setAlignment(Pos.CENTER_LEFT);
+        bottomControls.setPadding(new Insets(15, 20, 15, 20));
+        bottomControls.setStyle("""
+                -fx-background-color: #172438;
+                -fx-border-color: #26364D;
+                -fx-border-width: 1 0 0 0;
+                """);
+
+        root.setBottom(bottomControls);
+
+
 
         // ===== CENTER: Área principal =====
 
