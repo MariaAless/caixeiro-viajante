@@ -126,6 +126,79 @@ public class DashboardView {
 
         root.setLeft(sidebar);
 
+        // ===== RIGHT: Painel de resultados =====
+
+        Label resultsTitle = new Label("Resultados");
+        resultsTitle.setStyle("""
+                -fx-font-size: 18px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #F1F5F9;
+                """);
+
+        Label distanceLabel = new Label("Distância total");
+        distanceLabel.setStyle("""
+                -fx-font-size: 13px;
+                -fx-text-fill: #CBD5E1;
+                """);
+
+        Label distanceValue = new Label("-- km");
+        distanceValue.setStyle("""
+                -fx-font-size: 22px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #60A5FA;
+                """);
+
+        Label citiesLabel = new Label("Cidades visitadas");
+        citiesLabel.setStyle("""
+                -fx-font-size: 13px;
+                -fx-text-fill: #CBD5E1;
+                """);
+
+        Label citiesValue = new Label("--");
+        citiesValue.setStyle("""
+                -fx-font-size: 16px;
+                -fx-text-fill: #F1F5F9;
+                """);
+
+        Label pathLabel = new Label("Caminho encontrado");
+        pathLabel.setStyle("""
+                -fx-font-size: 13px;
+                -fx-text-fill: #CBD5E1;
+                """);
+
+        Label pathValue = new Label("Aguardando execução");
+        pathValue.setStyle("""
+                -fx-font-size: 12px;
+                -fx-text-fill: #94A3B8;
+                """);
+
+        pathValue.setWrapText(true);
+
+        VBox resultsPanel = new VBox(
+                12,
+                resultsTitle,
+                new Separator(),
+                distanceLabel,
+                distanceValue,
+                new Separator(),
+                citiesLabel,
+                citiesValue,
+                new Separator(),
+                pathLabel,
+                pathValue
+        );
+
+        resultsPanel.setPadding(new Insets(20));
+        resultsPanel.setPrefWidth(250);
+        resultsPanel.setStyle("""
+                -fx-background-color: #172438;
+                -fx-border-color: #26364D;
+                -fx-border-width: 0 0 0 1;
+                """);
+
+        root.setRight(resultsPanel);
+
+
         // ===== CENTER: Área principal =====
 
         Label graphTitle = new Label("Área de visualização do grafo");
