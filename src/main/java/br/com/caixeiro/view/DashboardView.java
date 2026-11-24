@@ -1,12 +1,14 @@
 package br.com.caixeiro.view;
 
-import  br.com.caixeiro.controller.DashboardController;
+import br.com.caixeiro.controller.DashboardController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class DashboardView {
@@ -17,9 +19,11 @@ public class DashboardView {
         root = new BorderPane();
         root.setStyle("-fx-background-color: #101A2B;");
 
+        // ===== TOP: Cabeçalho =====
+
         Label title = new Label("Correios — Central de Rotas");
         title.setStyle("""
-                -fx-font-size: 28px;
+                -fx-font-size: 24px;
                 -fx-font-weight: bold;
                 -fx-text-fill: #F1F5F9;
                 """);
@@ -29,18 +33,40 @@ public class DashboardView {
         );
 
         subtitle.setStyle("""
-                -fx-font-size: 15px;
+                -fx-font-size: 13px;
                 -fx-text-fill: #94A3B8;
                 """);
 
-        Label description = new Label("""
-                Explore grafos, compare algoritmos de caminhos
-                e visualize rotas de entrega em um ambiente 3D.
+        VBox headerText = new VBox(5, title, subtitle);
+
+        HBox header = new HBox(headerText);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setPadding(new Insets(20, 30, 20, 30));
+        header.setStyle("""
+                -fx-background-color: #172438;
+                -fx-border-color: #26364D;
+                -fx-border-width: 0 0 1 0;
                 """);
 
-        description.setStyle("""
+        root.setTop(header);
+
+        // ===== CENTER: Área principal =====
+
+        Label graphTitle = new Label("Área de visualização do grafo");
+
+        graphTitle.setStyle("""
+                -fx-font-size: 22px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #F1F5F9;
+                """);
+
+        Label graphDescription = new Label(
+                "Aqui serão exibidas as cidades e suas conexões."
+        );
+
+        graphDescription.setStyle("""
                 -fx-font-size: 14px;
-                -fx-text-fill: #CBD5E1;
+                -fx-text-fill: #94A3B8;
                 """);
 
         Button startButton = new Button("Iniciar simulador");
@@ -55,22 +81,23 @@ public class DashboardView {
                 -fx-cursor: hand;
                 """);
 
-        // Controller responsável pela ação do botão
         DashboardController controller = new DashboardController();
         controller.configureStartButton(startButton);
 
-        VBox content = new VBox(
+        VBox centerContent = new VBox(
                 18,
-                title,
-                subtitle,
-                description,
+                graphTitle,
+                graphDescription,
                 startButton
         );
 
-        content.setAlignment(Pos.CENTER);
-        content.setPadding(new Insets(40));
+        centerContent.setAlignment(Pos.CENTER);
 
-        root.setCenter(content);
+        StackPane graphArea = new StackPane(centerContent);
+        graphArea.setPadding(new Insets(30));
+        graphArea.setStyle("-fx-background-color: #101A2B;");
+
+        root.setCenter(graphArea);
     }
 
     public Parent getRoot() {
