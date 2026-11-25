@@ -54,6 +54,25 @@ public class DashboardView {
         // ===== LEFT: Painel de algoritmos =====
 
         Label sidebarTitle = new Label("Configurações");
+        Label graphLabel = new Label("Grafo");
+
+        graphLabel.setStyle("""
+        -fx-text-fill: #CBD5E1;
+        -fx-font-size: 13px;
+        """);
+
+        ComboBox<String> graphComboBox = new ComboBox<>();
+
+        graphComboBox.getItems().addAll(
+                "Grafo com 5 cidades",
+                "Grafo com 18 cidades"
+        );
+
+        graphComboBox.setPromptText("Selecione um grafo");
+        graphComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        graphComboBox.getSelectionModel().selectFirst();
+
         sidebarTitle.setStyle("""
                 -fx-font-size: 18px;
                 -fx-font-weight: bold;
@@ -106,6 +125,8 @@ public class DashboardView {
                 12,
                 sidebarTitle,
                 separator,
+                graphLabel,
+                graphComboBox,
                 algorithmLabel,
                 algorithmComboBox,
                 originLabel,
@@ -283,7 +304,9 @@ public class DashboardView {
                 """);
 
         DashboardController controller = new DashboardController();
+
         controller.configureStartButton(startButton);
+        controller.configureGraphSelection(graphComboBox, graphView);
 
         VBox centerContent = new VBox(
                 12,

@@ -20,7 +20,7 @@ public class GraphView extends Pane {
     private static final double NODE_RADIUS = 18;
     private static final double PADDING = 35;
 
-    private final Graph graph;
+    private Graph graph;
 
     public GraphView(Graph graph) {
         this.graph = graph;
@@ -38,6 +38,11 @@ public class GraphView extends Pane {
                 (observable, oldValue, newValue) -> render()
         );
 
+        render();
+    }
+
+    public void updateGraph(Graph graph) {
+        this.graph = graph;
         render();
     }
 
