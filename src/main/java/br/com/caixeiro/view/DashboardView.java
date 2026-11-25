@@ -1,15 +1,13 @@
 package br.com.caixeiro.view;
 
 import br.com.caixeiro.controller.DashboardController;
+import br.com.caixeiro.service.GraphFactory;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Separator;
 
@@ -246,6 +244,7 @@ public class DashboardView {
 
 
 
+
         // ===== CENTER: Área principal =====
 
         Label graphTitle = new Label("Área de visualização do grafo");
@@ -257,13 +256,19 @@ public class DashboardView {
                 """);
 
         Label graphDescription = new Label(
-                "Aqui serão exibidas as cidades e suas conexões."
+                "Visualização das cidades e suas conexões."
         );
 
         graphDescription.setStyle("""
                 -fx-font-size: 14px;
                 -fx-text-fill: #94A3B8;
                 """);
+
+        GraphView graphView = new GraphView(
+                GraphFactory.createFiveNodeGraph()
+        );
+
+        VBox.setVgrow(graphView, Priority.ALWAYS);
 
         Button startButton = new Button("Iniciar simulador");
 
@@ -281,19 +286,24 @@ public class DashboardView {
         controller.configureStartButton(startButton);
 
         VBox centerContent = new VBox(
-                18,
+                12,
                 graphTitle,
                 graphDescription,
+                graphView,
                 startButton
         );
 
         centerContent.setAlignment(Pos.CENTER);
+        centerContent.setPadding(new Insets(20));
+
+        VBox.setVgrow(graphView, Priority.ALWAYS);
 
         StackPane graphArea = new StackPane(centerContent);
-        graphArea.setPadding(new Insets(30));
+        graphArea.setPadding(new Insets(10));
         graphArea.setStyle("-fx-background-color: #101A2B;");
 
         root.setCenter(graphArea);
+
     }
 
     public Parent getRoot() {
