@@ -18,6 +18,7 @@ import java.util.Map;
 
 public class GraphView extends Pane {
     private static final double NODE_RADIUS = 18;
+    private static final double PADDING = 35;
 
     private final Graph graph;
 
@@ -50,28 +51,7 @@ public class GraphView extends Pane {
             return;
         }
 
-        double centerX = width / 2;
-        double centerY = height / 2;
-
-        double radius = Math.min(width, height) * 0.38;
-
-        Map<Node, Point2D> positions = new HashMap<>();
-
-        int totalNodes = graph.getNodes().size();
-
-        // Calculate the position of each node
-
-        for (int i = 0; i < totalNodes; i++) {
-            Node node = graph.getNodes().get(i);
-
-            double angle = (2 * Math.PI * i / totalNodes)
-                    - Math.PI / 2;
-
-            double x = centerX + radius * Math.cos(angle);
-            double y = centerY + radius * Math.sin(angle);
-
-            positions.put(node, new Point2D(x, y));
-        }
+        Map<Node, Point2D> positions = calculatePositions(width, height);
 
         // Draw edges before nodes
 
@@ -144,15 +124,82 @@ public class GraphView extends Pane {
             nodeLabel.setFill(Color.WHITE);
 
             nodeLabel.setX(
-                    position.getX() - nodeLabel.getLayoutBounds().getWidth() / 2
+                    position.getX() -
+                            nodeLabel.getLayoutBounds().getWidth() / 2
             );
 
             nodeLabel.setY(
-                    position.getY() + nodeLabel.getLayoutBounds().getHeight() / 4
+                    position.getY() +
+                            nodeLabel.getLayoutBounds().getHeight() / 4
             );
 
             getChildren().addAll(circle, nodeLabel);
         }
+    }
+
+    private Map<Node, Point2D> calculatePositions(
+            double width,
+            double height
+    ) {
+        Map<Node, Point2D> positions = new HashMap<>();
+
+        Map<String, Point2D> layout = graph.getNodes().size() == 5
+                ? getFiveNodeLayout()
+                : getEighteenNodeLayout();
+
+        double availableWidth = width - (PADDING * 2);
+        double availableHeight = height - (PADDING * 2);
+
+        for (Node node : graph.getNodes()) {
+            Point2D normalizedPosition = layout.get(node.getId());
+
+            if (normalizedPosition == null) {
+                continue;
+            }
+
+            double x = PADDING +
+                    normalizedPosition.getX() * availableWidth;
+
+            double y = PADDING +
+                    normalizedPosition.getY() * availableHeight;
+
+            positions.put(node, new Point2D(x, y));
+        }
+
+        return positions;
+    }
+
+    private Map<String, Point2D> getFiveNodeLayout() {
+        return Map.of(
+                "1", new Point2D(0.05, 0.48),
+                "2", new Point2D(0.48, 0.05),
+                "3", new Point2D(0.95, 0.48),
+                "4", new Point2D(0.28, 0.95),
+                "5", new Point2D(0.72, 0.95)
+        );
+    }
+
+    private Map<String, Point2D> getEighteenNodeLayout() {
+        return Map.ofEntries(
+                Map.entry("1", new Point2D(0.02, 0.48)),
+                Map.entry("2", new Point2D(0.08, 0.23)),
+                Map.entry("3", new Point2D(0.34, 0.16)),
+                Map.entry("4", new Point2D(0.61, 0.12)),
+                Map.entry("5", new Point2D(0.89, 0.33)),
+                Map.entry("6", new Point2D(0.90, 0.12)),
+                Map.entry("7", new Point2D(0.98, 0.02)),
+                Map.entry("8", new Point2D(0.28, 0.53)),
+                Map.entry("9", new Point2D(0.52, 0.42)),
+                Map.entry("10", new Point2D(0.76, 0.48)),
+                Map.entry("11", new Point2D(0.94, 0.47)),
+                Map.entry("12", new Point2D(0.14, 0.82)),
+                Map.entry("13", new Point2D(0.43, 0.82)),
+                Map.entry("14", new Point2D(0.67, 0.84)),
+                Map.entry("15", new Point2D(0.83, 0.68)),
+                Map.entry("16", new Point2D(0.52, 0.98)),
+                Map.entry("17", new Point2D(0.79, 0.94)),
+                Map.entry("18", new Point2D(0.98, 0.91))
+        );
     }
 
     private String formatWeight(double weight) {
