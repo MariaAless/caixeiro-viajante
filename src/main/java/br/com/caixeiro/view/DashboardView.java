@@ -1,3 +1,4 @@
+
 package br.com.caixeiro.view;
 
 import br.com.caixeiro.controller.DashboardController;
@@ -50,16 +51,15 @@ public class DashboardView {
 
         root.setTop(header);
 
-
         // ===== LEFT: Painel de algoritmos =====
 
         Label sidebarTitle = new Label("Configurações");
         Label graphLabel = new Label("Grafo");
 
         graphLabel.setStyle("""
-        -fx-text-fill: #CBD5E1;
-        -fx-font-size: 13px;
-        """);
+                -fx-text-fill: #CBD5E1;
+                -fx-font-size: 13px;
+                """);
 
         ComboBox<String> graphComboBox = new ComboBox<>();
 
@@ -101,11 +101,9 @@ public class DashboardView {
                 -fx-font-size: 13px;
                 """);
 
-        Label originPlaceholder = new Label("As cidades serão carregadas do grafo");
-        originPlaceholder.setStyle("""
-                -fx-text-fill: #64748B;
-                -fx-font-size: 12px;
-                """);
+        ComboBox<String> originComboBox = new ComboBox<>();
+        originComboBox.setPromptText("Selecione a origem");
+        originComboBox.setMaxWidth(Double.MAX_VALUE);
 
         Label destinationLabel = new Label("Cidade de destino");
         destinationLabel.setStyle("""
@@ -113,11 +111,9 @@ public class DashboardView {
                 -fx-font-size: 13px;
                 """);
 
-        Label destinationPlaceholder = new Label("As cidades serão carregadas do grafo");
-        destinationPlaceholder.setStyle("""
-                -fx-text-fill: #64748B;
-                -fx-font-size: 12px;
-                """);
+        ComboBox<String> destinationComboBox = new ComboBox<>();
+        destinationComboBox.setPromptText("Selecione o destino");
+        destinationComboBox.setMaxWidth(Double.MAX_VALUE);
 
         Separator separator = new Separator();
 
@@ -130,9 +126,9 @@ public class DashboardView {
                 algorithmLabel,
                 algorithmComboBox,
                 originLabel,
-                originPlaceholder,
+                originComboBox,
                 destinationLabel,
-                destinationPlaceholder
+                destinationComboBox
         );
 
         sidebar.setPadding(new Insets(20));
@@ -262,9 +258,6 @@ public class DashboardView {
                 """);
 
         root.setBottom(bottomControls);
-
-
-
 
         // ===== CENTER: Área principal =====
 
