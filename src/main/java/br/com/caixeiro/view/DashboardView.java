@@ -299,7 +299,13 @@ public class DashboardView {
         DashboardController controller = new DashboardController();
 
         controller.configureStartButton(startButton);
-        controller.configureGraphSelection(graphComboBox, graphView);
+
+        controller.configureGraphSelection(
+                graphComboBox,
+                originComboBox,
+                destinationComboBox,
+                graphView
+        );
 
         VBox centerContent = new VBox(
                 12,
