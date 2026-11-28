@@ -19,6 +19,8 @@ import java.util.Map;
 public class GraphView extends Pane {
     private static final double NODE_RADIUS = 18;
     private static final double PADDING = 35;
+    private String originCity;
+    private String destinationCity;
 
     private Graph graph;
 
@@ -114,7 +116,13 @@ public class GraphView extends Pane {
                     NODE_RADIUS
             );
 
-            circle.setFill(Color.web("#2563EB"));
+            if (node.getName().equals(originCity)) {
+                circle.setFill(Color.web("#22C55E")); // Verde: origem
+            } else if (node.getName().equals(destinationCity)) {
+                circle.setFill(Color.web("#EF4444")); // Vermelho: destino
+            } else {
+                circle.setFill(Color.web("#2563EB")); // Azul: demais cidades
+            }
             circle.setStroke(Color.web("#93C5FD"));
             circle.setStrokeWidth(2);
 
@@ -213,5 +221,11 @@ public class GraphView extends Pane {
         }
 
         return String.valueOf(weight);
+    }
+
+    public void updateSelectedCities(String originCity, String destinationCity) {
+        this.originCity = originCity;
+        this.destinationCity = destinationCity;
+        render();
     }
 }

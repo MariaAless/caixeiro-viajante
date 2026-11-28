@@ -25,7 +25,24 @@ public class DashboardController {
             GraphView graphView
     ) {
 
-        graphComboBox.setOnAction(event -> {
+        // Atualiza o destaque quando a origem for alterada
+        originComboBox.setOnAction(originEvent -> {
+            graphView.updateSelectedCities(
+                    originComboBox.getValue(),
+                    destinationComboBox.getValue()
+            );
+        });
+
+        // Atualiza o destaque quando o destino for alterado
+        destinationComboBox.setOnAction(destinationEvent -> {
+            graphView.updateSelectedCities(
+                    originComboBox.getValue(),
+                    destinationComboBox.getValue()
+            );
+        });
+
+        // Atualiza o grafo quando houver uma nova seleção
+        graphComboBox.setOnAction(graphEvent -> {
 
             String selectedGraph = graphComboBox.getValue();
 
@@ -54,6 +71,9 @@ public class DashboardController {
             // Atualiza as cidades disponíveis
             loadCities(graph, originComboBox, destinationComboBox);
 
+            // Limpa os destaques das cidades anteriores
+            graphView.updateSelectedCities(null, null);
+
         });
 
         // Carrega as cidades do grafo selecionado inicialmente
@@ -74,6 +94,7 @@ public class DashboardController {
 
             if (graph != null) {
                 loadCities(graph, originComboBox, destinationComboBox);
+                graphView.updateSelectedCities(null, null);
             }
         }
 
