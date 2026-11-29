@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+
 public class GraphView extends Pane {
 
     private static final double NODE_RADIUS = 18;
@@ -72,6 +73,16 @@ public class GraphView extends Pane {
             shortestPath = List.of();
         } else {
             shortestPath = result.getPath();
+        }
+
+        render();
+    }
+    public void highlightTour(List<Node> tour) {
+
+        if (tour == null || tour.isEmpty()) {
+            shortestPath = List.of();
+        } else {
+            shortestPath = tour;
         }
 
         render();

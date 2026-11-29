@@ -89,9 +89,10 @@ public class DashboardView {
 
         algorithmComboBox.getItems().addAll(
                 "Dijkstra",
-                "Caixeiro Viajante"
+                "Força Bruta (Caixeiro-Viajante)"
         );
 
+        algorithmComboBox.getSelectionModel().selectFirst();
         algorithmComboBox.setPromptText("Selecione um algoritmo");
         algorithmComboBox.setMaxWidth(Double.MAX_VALUE);
 
@@ -114,6 +115,7 @@ public class DashboardView {
         ComboBox<String> destinationComboBox = new ComboBox<>();
         destinationComboBox.setPromptText("Selecione o destino");
         destinationComboBox.setMaxWidth(Double.MAX_VALUE);
+        destinationComboBox.setDisable(false);
 
         Separator separator = new Separator();
 
@@ -288,6 +290,7 @@ public class DashboardView {
 
         DashboardController controller = new DashboardController();
 
+
         controller.configureGraphSelection(
                 graphComboBox,
                 originComboBox,
@@ -295,8 +298,14 @@ public class DashboardView {
                 graphView
         );
 
-        controller.configureDijkstraExecution(
+        controller.configureAlgorithmSelection(
+                algorithmComboBox,
+                destinationComboBox
+        );
+
+        controller.configureSimulationExecution(
                 runButton,
+                algorithmComboBox,
                 graphComboBox,
                 originComboBox,
                 destinationComboBox,
