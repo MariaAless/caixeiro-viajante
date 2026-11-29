@@ -3,65 +3,92 @@ package br.com.caixeiro.view;
 
 import br.com.caixeiro.controller.DashboardController;
 import br.com.caixeiro.service.GraphFactory;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.*;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.Separator;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 
 public class DashboardView {
+
     private final BorderPane root;
 
     public DashboardView() {
 
         root = new BorderPane();
         root.setMinWidth(1100);
-
-        root.setStyle("-fx-background-color: #101A2B;");
+        root.setStyle("-fx-background-color: #101522;");
 
         // ===== TOP: Cabeçalho =====
 
-        Label title = new Label("Correios — Central de Rotas");
+        Label title = new Label("NEXO POSTAL");
+
         title.setStyle("""
                 -fx-font-size: 24px;
                 -fx-font-weight: bold;
-                -fx-text-fill: #F1F5F9;
+                -fx-text-fill: #FFD400;
                 """);
 
         Label subtitle = new Label(
-                "Simulador de Dijkstra e Caixeiro Viajante"
+                "CENTRAL DE DISTRIBUIÇÃO  /  INTELIGÊNCIA DE ROTAS"
         );
 
         subtitle.setStyle("""
-                -fx-font-size: 13px;
+                -fx-font-size: 10px;
+                -fx-font-weight: bold;
                 -fx-text-fill: #94A3B8;
                 """);
 
         VBox headerText = new VBox(5, title, subtitle);
 
-        HBox header = new HBox(headerText);
+        Label systemStatus = new Label("● SISTEMA OPERACIONAL");
+
+        systemStatus.setStyle("""
+                -fx-font-size: 10px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #00D6B9;
+                -fx-border-color: #00D6B9;
+                -fx-border-radius: 4;
+                -fx-padding: 7 10;
+                """);
+
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+
+        HBox header = new HBox(
+                headerText,
+                headerSpacer,
+                systemStatus
+        );
+
         header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(20, 30, 20, 30));
+        header.setPadding(new Insets(15, 25, 15, 25));
+
         header.setStyle("""
-                -fx-background-color: #172438;
-                -fx-border-color: #26364D;
-                -fx-border-width: 0 0 1 0;
+                -fx-background-color: #19263D;
+                -fx-border-color: #FFD400;
+                -fx-border-width: 0 0 2 0;
                 """);
 
         root.setTop(header);
 
-        // ===== LEFT: Painel de algoritmos =====
+        // ===== LEFT: Painel de controle =====
 
-        Label sidebarTitle = new Label("Configurações");
-        Label graphLabel = new Label("Grafo");
+        Label sidebarTitle = new Label("PAINEL DE CONTROLE");
 
-        graphLabel.setStyle("""
-                -fx-text-fill: #CBD5E1;
-                -fx-font-size: 13px;
+        sidebarTitle.setStyle("""
+                -fx-font-size: 14px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #F8FAFC;
                 """);
+
+        Label graphLabel = createFieldLabel("Grafo");
 
         ComboBox<String> graphComboBox = new ComboBox<>();
 
@@ -72,20 +99,11 @@ public class DashboardView {
 
         graphComboBox.setPromptText("Selecione um grafo");
         graphComboBox.setMaxWidth(Double.MAX_VALUE);
-
         graphComboBox.getSelectionModel().selectFirst();
 
-        sidebarTitle.setStyle("""
-                -fx-font-size: 18px;
-                -fx-font-weight: bold;
-                -fx-text-fill: #F1F5F9;
-                """);
+        styleComboBox(graphComboBox);
 
-        Label algorithmLabel = new Label("Algoritmo");
-        algorithmLabel.setStyle("""
-                -fx-text-fill: #CBD5E1;
-                -fx-font-size: 13px;
-                """);
+        Label algorithmLabel = createFieldLabel("Algoritmo");
 
         ComboBox<String> algorithmComboBox = new ComboBox<>();
 
@@ -98,33 +116,32 @@ public class DashboardView {
         algorithmComboBox.setPromptText("Selecione um algoritmo");
         algorithmComboBox.setMaxWidth(Double.MAX_VALUE);
 
-        Label originLabel = new Label("Cidade de origem");
-        originLabel.setStyle("""
-                -fx-text-fill: #CBD5E1;
-                -fx-font-size: 13px;
-                """);
+        styleComboBox(algorithmComboBox);
+
+        Label originLabel = createFieldLabel("Cidade de origem");
 
         ComboBox<String> originComboBox = new ComboBox<>();
+
         originComboBox.setPromptText("Selecione a origem");
         originComboBox.setMaxWidth(Double.MAX_VALUE);
 
-        Label destinationLabel = new Label("Cidade de destino");
-        destinationLabel.setStyle("""
-                -fx-text-fill: #CBD5E1;
-                -fx-font-size: 13px;
-                """);
+        styleComboBox(originComboBox);
+
+        Label destinationLabel = createFieldLabel("Cidade de destino");
 
         ComboBox<String> destinationComboBox = new ComboBox<>();
+
         destinationComboBox.setPromptText("Selecione o destino");
         destinationComboBox.setMaxWidth(Double.MAX_VALUE);
-        destinationComboBox.setDisable(false);
 
-        Separator separator = new Separator();
+        styleComboBox(destinationComboBox);
+
+        Separator sidebarSeparator = new Separator();
 
         VBox sidebar = new VBox(
                 12,
                 sidebarTitle,
-                separator,
+                sidebarSeparator,
                 graphLabel,
                 graphComboBox,
                 algorithmLabel,
@@ -138,9 +155,10 @@ public class DashboardView {
         sidebar.setPadding(new Insets(20));
         sidebar.setPrefWidth(250);
         sidebar.setMinWidth(250);
+
         sidebar.setStyle("""
-                -fx-background-color: #172438;
-                -fx-border-color: #26364D;
+                -fx-background-color: #19263D;
+                -fx-border-color: #293B55;
                 -fx-border-width: 0 1 0 0;
                 """);
 
@@ -148,48 +166,41 @@ public class DashboardView {
 
         // ===== RIGHT: Painel de resultados =====
 
-        Label resultsTitle = new Label("Resultados");
+        Label resultsTitle = new Label("DADOS DA ROTA");
+
         resultsTitle.setStyle("""
-                -fx-font-size: 18px;
+                -fx-font-size: 14px;
                 -fx-font-weight: bold;
-                -fx-text-fill: #F1F5F9;
+                -fx-text-fill: #F8FAFC;
                 """);
 
-        Label distanceLabel = new Label("Distância total");
-        distanceLabel.setStyle("""
-                -fx-font-size: 13px;
-                -fx-text-fill: #CBD5E1;
-                """);
+        Label distanceLabel = createResultLabel("DISTÂNCIA TOTAL");
 
         Label distanceValue = new Label("-- km");
+
         distanceValue.setStyle("""
-                -fx-font-size: 22px;
+                -fx-font-size: 23px;
                 -fx-font-weight: bold;
-                -fx-text-fill: #60A5FA;
+                -fx-text-fill: #FFD400;
                 """);
 
-        Label citiesLabel = new Label("Cidades visitadas");
-        citiesLabel.setStyle("""
-                -fx-font-size: 13px;
-                -fx-text-fill: #CBD5E1;
-                """);
+        Label citiesLabel = createResultLabel("CIDADES VISITADAS");
 
         Label citiesValue = new Label("--");
+
         citiesValue.setStyle("""
-                -fx-font-size: 16px;
-                -fx-text-fill: #F1F5F9;
+                -fx-font-size: 18px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #00D6B9;
                 """);
 
-        Label pathLabel = new Label("Caminho encontrado");
-        pathLabel.setStyle("""
-                -fx-font-size: 13px;
-                -fx-text-fill: #CBD5E1;
-                """);
+        Label pathLabel = createResultLabel("CAMINHO ENCONTRADO");
 
         Label pathValue = new Label("Aguardando execução");
+
         pathValue.setStyle("""
                 -fx-font-size: 12px;
-                -fx-text-fill: #94A3B8;
+                -fx-text-fill: #CBD5E1;
                 """);
 
         pathValue.setWrapText(true);
@@ -212,9 +223,10 @@ public class DashboardView {
         resultsPanel.setPadding(new Insets(20));
         resultsPanel.setPrefWidth(280);
         resultsPanel.setMinWidth(280);
+
         resultsPanel.setStyle("""
-                -fx-background-color: #172438;
-                -fx-border-color: #26364D;
+                -fx-background-color: #19263D;
+                -fx-border-color: #293B55;
                 -fx-border-width: 0 0 0 1;
                 """);
 
@@ -222,30 +234,36 @@ public class DashboardView {
 
         // ===== BOTTOM: Controles da simulação =====
 
-        Button runButton = new Button("Executar simulação");
+        Button runButton = new Button("▶  EXECUTAR SIMULAÇÃO");
+
         runButton.setStyle("""
-                -fx-background-color: #2563EB;
-                -fx-text-fill: white;
-                -fx-font-size: 13px;
-                -fx-font-weight: bold;
-                -fx-padding: 10 18;
-                -fx-background-radius: 6;
-                -fx-cursor: hand;
-                """);
-
-        Button clearButton = new Button("Limpar simulação");
-        clearButton.setStyle("""
-                -fx-background-color: #334155;
-                -fx-text-fill: #F1F5F9;
-                -fx-font-size: 13px;
-                -fx-padding: 10 18;
-                -fx-background-radius: 6;
-                -fx-cursor: hand;
-                """);
-
-        Label simulationStatus = new Label("Status: aguardando execução");
-        simulationStatus.setStyle("""
+                -fx-background-color: #FFD400;
+                -fx-text-fill: #101522;
                 -fx-font-size: 12px;
+                -fx-font-weight: bold;
+                -fx-padding: 10 16;
+                -fx-background-radius: 4;
+                -fx-cursor: hand;
+                """);
+
+        Button clearButton = new Button("LIMPAR");
+
+        clearButton.setStyle("""
+                -fx-background-color: #293B55;
+                -fx-text-fill: #F8FAFC;
+                -fx-font-size: 12px;
+                -fx-font-weight: bold;
+                -fx-padding: 10 16;
+                -fx-background-radius: 4;
+                -fx-cursor: hand;
+                """);
+
+        Label simulationStatus = new Label(
+                "Status: aguardando execução"
+        );
+
+        simulationStatus.setStyle("""
+                -fx-font-size: 11px;
                 -fx-text-fill: #94A3B8;
                 """);
 
@@ -257,31 +275,32 @@ public class DashboardView {
         );
 
         bottomControls.setAlignment(Pos.CENTER_LEFT);
-        bottomControls.setPadding(new Insets(15, 20, 15, 20));
+        bottomControls.setPadding(new Insets(12, 20, 12, 20));
+
         bottomControls.setStyle("""
-                -fx-background-color: #172438;
-                -fx-border-color: #26364D;
+                -fx-background-color: #19263D;
+                -fx-border-color: #293B55;
                 -fx-border-width: 1 0 0 0;
                 """);
 
         root.setBottom(bottomControls);
 
-        // ===== CENTER: Área principal =====
+        // ===== CENTER: Área de visualização =====
 
-        Label graphTitle = new Label("Área de visualização do grafo");
+        Label graphTitle = new Label("REDE DE DISTRIBUIÇÃO");
 
         graphTitle.setStyle("""
-                -fx-font-size: 22px;
+                -fx-font-size: 18px;
                 -fx-font-weight: bold;
-                -fx-text-fill: #F1F5F9;
+                -fx-text-fill: #F8FAFC;
                 """);
 
         Label graphDescription = new Label(
-                "Visualização das cidades e suas conexões."
+                "Mapa de conexões entre unidades e centros de distribuição."
         );
 
         graphDescription.setStyle("""
-                -fx-font-size: 14px;
+                -fx-font-size: 12px;
                 -fx-text-fill: #94A3B8;
                 """);
 
@@ -289,12 +308,28 @@ public class DashboardView {
                 GraphFactory.createFiveNodeGraph()
         );
 
+        VBox centerContent = new VBox(
+                12,
+                graphTitle,
+                graphDescription,
+                graphView
+        );
+
+        centerContent.setAlignment(Pos.CENTER);
+        centerContent.setPadding(new Insets(15));
+
         VBox.setVgrow(graphView, Priority.ALWAYS);
 
+        StackPane graphArea = new StackPane(centerContent);
 
+        graphArea.setPadding(new Insets(10));
+        graphArea.setStyle("-fx-background-color: #101522;");
+
+        root.setCenter(graphArea);
+
+        // ===== CONTROLLER =====
 
         DashboardController controller = new DashboardController();
-
 
         controller.configureGraphSelection(
                 graphComboBox,
@@ -329,26 +364,85 @@ public class DashboardView {
                 simulationStatus,
                 graphView
         );
+    }
 
-        VBox centerContent = new VBox(
-                12,
-                graphTitle,
-                graphDescription,
-                graphView
+    // ===== ESTILIZAÇÃO DOS CAMPOS =====
 
-        );
+    private void styleComboBox(ComboBox<String> comboBox) {
 
-        centerContent.setAlignment(Pos.CENTER);
-        centerContent.setPadding(new Insets(20));
+        comboBox.setStyle("""
+                -fx-background-color: #243B5A;
+                -fx-border-color: #3B506B;
+                -fx-border-radius: 4;
+                -fx-background-radius: 4;
+                -fx-font-size: 12px;
+                """);
 
-        VBox.setVgrow(graphView, Priority.ALWAYS);
+        // Texto da opção selecionada
+        comboBox.setButtonCell(new ListCell<>() {
 
-        StackPane graphArea = new StackPane(centerContent);
-        graphArea.setPadding(new Insets(10));
-        graphArea.setStyle("-fx-background-color: #101A2B;");
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
 
-        root.setCenter(graphArea);
+                setText(empty || item == null
+                        ? comboBox.getPromptText()
+                        : item);
 
+                setTextFill(Color.web(
+                        empty ? "#94A3B8" : "#F8FAFC"
+                ));
+
+                setStyle("""
+                        -fx-background-color: #243B5A;
+                        -fx-padding: 5 8;
+                        """);
+            }
+        });
+
+        // Opções disponíveis no menu
+        comboBox.setCellFactory(listView -> new ListCell<>() {
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                setText(empty ? null : item);
+                setTextFill(Color.web("#F8FAFC"));
+
+                setStyle("""
+                        -fx-background-color: #243B5A;
+                        -fx-padding: 8 10;
+                        """);
+            }
+        });
+    }
+
+    // ===== MÉTODOS AUXILIARES =====
+
+    private Label createFieldLabel(String text) {
+
+        Label label = new Label(text);
+
+        label.setStyle("""
+                -fx-text-fill: #AFC1D8;
+                -fx-font-size: 12px;
+                """);
+
+        return label;
+    }
+
+    private Label createResultLabel(String text) {
+
+        Label label = new Label(text);
+
+        label.setStyle("""
+                -fx-font-size: 9px;
+                -fx-font-weight: bold;
+                -fx-text-fill: #94A3B8;
+                """);
+
+        return label;
     }
 
     public Parent getRoot() {
