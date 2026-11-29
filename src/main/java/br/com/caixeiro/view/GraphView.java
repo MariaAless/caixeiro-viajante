@@ -1,5 +1,7 @@
+
 package br.com.caixeiro.view;
 
+import br.com.caixeiro.model.DijkstraResult;
 import br.com.caixeiro.model.Edge;
 import br.com.caixeiro.model.Graph;
 import br.com.caixeiro.model.Node;
@@ -13,16 +15,22 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-
+import java.util.Set;
 
 public class GraphView extends Pane {
+
     private static final double NODE_RADIUS = 18;
     private static final double PADDING = 35;
+
     private String originCity;
     private String destinationCity;
 
     private Graph graph;
+
+    private List<Node> shortestPath = List.of();
 
     public GraphView(Graph graph) {
         this.graph = graph;
@@ -45,6 +53,27 @@ public class GraphView extends Pane {
 
     public void updateGraph(Graph graph) {
         this.graph = graph;
+        this.shortestPath = List.of();
+        render();
+    }
+
+    public void updateSelectedCities(
+            String originCity,
+            String destinationCity
+    ) {
+        this.originCity = originCity;
+        this.destinationCity = destinationCity;
+        this.shortestPath = List.of();
+        render();
+    }
+
+    public void highlightShortestPath(DijkstraResult result) {
+        if (result == null || !result.hasPath()) {
+            shortestPath = List.of();
+        } else {
+            shortestPath = result.getPath();
+        }
+
         render();
     }
 
@@ -58,17 +87,33 @@ public class GraphView extends Pane {
             return;
         }
 
-        Map<Node, Point2D> positions = calculatePositions(width, height);
+        Map<Node, Point2D> positions =
+                calculatePositions(width, height);
+
+        Set<String> highlightedEdges = new HashSet<>();
+
+        for (int i = 0; i < shortestPath.size() - 1; i++) {
+            highlightedEdges.add(
+                    getEdgeKey(
+                            shortestPath.get(i),
+                            shortestPath.get(i + 1)
+                    )
+            );
+        }
 
         // Draw edges before nodes
-
         for (Edge edge : graph.getEdges()) {
+
             Point2D source = positions.get(edge.getSource());
             Point2D destination = positions.get(edge.getDestination());
 
             if (source == null || destination == null) {
                 continue;
             }
+
+            boolean isHighlighted = highlightedEdges.contains(
+                    getEdgeKey(edge.getSource(), edge.getDestination())
+            );
 
             Line line = new Line(
                     source.getX(),
@@ -77,13 +122,17 @@ public class GraphView extends Pane {
                     destination.getY()
             );
 
-            line.setStroke(Color.web("#64748B"));
-            line.setStrokeWidth(2);
+            line.setStroke(
+                    isHighlighted
+                            ? Color.web("#22C55E")
+                            : Color.web("#64748B")
+            );
+
+            line.setStrokeWidth(isHighlighted ? 5 : 2);
 
             getChildren().add(line);
 
             // Draw edge weight
-
             double midX = (source.getX() + destination.getX()) / 2;
             double midY = (source.getY() + destination.getY()) / 2;
 
@@ -98,7 +147,6 @@ public class GraphView extends Pane {
             ));
 
             weightLabel.setFill(Color.web("#FBBF24"));
-
             weightLabel.setX(midX + 5);
             weightLabel.setY(midY - 5);
 
@@ -106,9 +154,13 @@ public class GraphView extends Pane {
         }
 
         // Draw nodes after edges
-
         for (Node node : graph.getNodes()) {
+
             Point2D position = positions.get(node);
+
+            if (position == null) {
+                continue;
+            }
 
             Circle circle = new Circle(
                     position.getX(),
@@ -117,12 +169,15 @@ public class GraphView extends Pane {
             );
 
             if (node.getName().equals(originCity)) {
-                circle.setFill(Color.web("#22C55E")); // Verde: origem
+                circle.setFill(Color.web("#2563EB"));
             } else if (node.getName().equals(destinationCity)) {
-                circle.setFill(Color.web("#EF4444")); // Vermelho: destino
+                circle.setFill(Color.web("#F59E0B"));
+            } else if (shortestPath.contains(node)) {
+                circle.setFill(Color.web("#22C55E"));
             } else {
-                circle.setFill(Color.web("#2563EB")); // Azul: demais cidades
+                circle.setFill(Color.web("#2563EB"));
             }
+
             circle.setStroke(Color.web("#93C5FD"));
             circle.setStrokeWidth(2);
 
@@ -137,17 +192,27 @@ public class GraphView extends Pane {
             nodeLabel.setFill(Color.WHITE);
 
             nodeLabel.setX(
-                    position.getX() -
-                            nodeLabel.getLayoutBounds().getWidth() / 2
+                    position.getX()
+                            - nodeLabel.getLayoutBounds().getWidth() / 2
             );
 
             nodeLabel.setY(
-                    position.getY() +
-                            nodeLabel.getLayoutBounds().getHeight() / 4
+                    position.getY()
+                            + nodeLabel.getLayoutBounds().getHeight() / 4
             );
 
             getChildren().addAll(circle, nodeLabel);
         }
+    }
+
+    private String getEdgeKey(Node first, Node second) {
+
+        String firstId = first.getId();
+        String secondId = second.getId();
+
+        return firstId.compareTo(secondId) < 0
+                ? firstId + "-" + secondId
+                : secondId + "-" + firstId;
     }
 
     private Map<Node, Point2D> calculatePositions(
@@ -164,17 +229,18 @@ public class GraphView extends Pane {
         double availableHeight = height - (PADDING * 2);
 
         for (Node node : graph.getNodes()) {
+
             Point2D normalizedPosition = layout.get(node.getId());
 
             if (normalizedPosition == null) {
                 continue;
             }
 
-            double x = PADDING +
-                    normalizedPosition.getX() * availableWidth;
+            double x = PADDING
+                    + normalizedPosition.getX() * availableWidth;
 
-            double y = PADDING +
-                    normalizedPosition.getY() * availableHeight;
+            double y = PADDING
+                    + normalizedPosition.getY() * availableHeight;
 
             positions.put(node, new Point2D(x, y));
         }
@@ -221,11 +287,5 @@ public class GraphView extends Pane {
         }
 
         return String.valueOf(weight);
-    }
-
-    public void updateSelectedCities(String originCity, String destinationCity) {
-        this.originCity = originCity;
-        this.destinationCity = destinationCity;
-        render();
     }
 }

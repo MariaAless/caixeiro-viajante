@@ -303,7 +303,8 @@ public class DashboardView {
                 distanceValue,
                 citiesValue,
                 pathValue,
-                simulationStatus
+                simulationStatus,
+                graphView
         );
 
         controller.configureClearButton(
@@ -311,7 +312,8 @@ public class DashboardView {
                 distanceValue,
                 citiesValue,
                 pathValue,
-                simulationStatus
+                simulationStatus,
+                graphView
         );
 
         VBox centerContent = new VBox(

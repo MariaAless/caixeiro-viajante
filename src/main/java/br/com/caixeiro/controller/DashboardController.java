@@ -71,10 +71,14 @@ public class DashboardController {
             Label distanceValue,
             Label citiesValue,
             Label pathValue,
-            Label simulationStatus
+            Label simulationStatus,
+            GraphView graphView
     ) {
 
         runButton.setOnAction(event -> {
+
+            // Remove o destaque da execução anterior
+            graphView.highlightShortestPath(null);
 
             String originName = originComboBox.getValue();
             String destinationName = destinationComboBox.getValue();
@@ -109,6 +113,8 @@ public class DashboardController {
                 citiesValue.setText("0");
                 pathValue.setText("Não existe caminho entre essas cidades.");
                 simulationStatus.setText("Status: caminho não encontrado.");
+
+                graphView.highlightShortestPath(null);
                 return;
             }
 
@@ -128,6 +134,9 @@ public class DashboardController {
             simulationStatus.setText(
                     "Status: menor caminho encontrado pelo Dijkstra."
             );
+
+            // Envia o resultado para o grafo destacar o menor caminho
+            graphView.highlightShortestPath(result);
         });
     }
 
@@ -136,7 +145,8 @@ public class DashboardController {
             Label distanceValue,
             Label citiesValue,
             Label pathValue,
-            Label simulationStatus
+            Label simulationStatus,
+            GraphView graphView
     ) {
 
         clearButton.setOnAction(event -> {
@@ -144,6 +154,9 @@ public class DashboardController {
             citiesValue.setText("--");
             pathValue.setText("Aguardando execução");
             simulationStatus.setText("Status: aguardando execução");
+
+            // Remove o destaque do menor caminho
+            graphView.highlightShortestPath(null);
         });
     }
 
