@@ -33,9 +33,10 @@ public class DijkstraService {
         // Guarda as cidades que já foram processadas
         Set<Node> visited = new HashSet<>();
 
-        // Fila de prioridade: menor distância primeiro
-        PriorityQueue<Node> queue = new PriorityQueue<>(
-                Comparator.comparingDouble(distances::get)
+        // Fila de prioridade: menor distância primeiro.
+        // Cada entrada guarda a distância do momento da inserção.
+        PriorityQueue<Map.Entry<Node, Double>> queue = new PriorityQueue<>(
+                Map.Entry.comparingByValue()
         );
 
         // Inicializa todas as distâncias como infinito
@@ -46,12 +47,12 @@ public class DijkstraService {
         // A distância da origem até ela mesma é zero
         distances.put(origin, 0.0);
 
-        queue.add(origin);
+        queue.add(Map.entry(origin, 0.0));
 
         // Executa o algoritmo
         while (!queue.isEmpty()) {
 
-            Node current = queue.poll();
+            Node current = queue.poll().getKey();
 
             // Ignora cidades já processadas
             if (!visited.add(current)) {
@@ -94,7 +95,7 @@ public class DijkstraService {
                     predecessors.put(neighbor, current);
 
                     // Insere novamente na fila com a nova distância
-                    queue.add(neighbor);
+                    queue.add(Map.entry(neighbor, newDistance));
                 }
             }
         }
