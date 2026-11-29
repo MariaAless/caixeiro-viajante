@@ -18,6 +18,8 @@ public class DashboardView {
     public DashboardView() {
 
         root = new BorderPane();
+        root.setMinWidth(1100);
+
         root.setStyle("-fx-background-color: #101A2B;");
 
         // ===== TOP: Cabeçalho =====
@@ -135,6 +137,7 @@ public class DashboardView {
 
         sidebar.setPadding(new Insets(20));
         sidebar.setPrefWidth(250);
+        sidebar.setMinWidth(250);
         sidebar.setStyle("""
                 -fx-background-color: #172438;
                 -fx-border-color: #26364D;
@@ -190,6 +193,7 @@ public class DashboardView {
                 """);
 
         pathValue.setWrapText(true);
+        pathValue.setMaxWidth(Double.MAX_VALUE);
 
         VBox resultsPanel = new VBox(
                 12,
@@ -206,7 +210,8 @@ public class DashboardView {
         );
 
         resultsPanel.setPadding(new Insets(20));
-        resultsPanel.setPrefWidth(250);
+        resultsPanel.setPrefWidth(280);
+        resultsPanel.setMinWidth(280);
         resultsPanel.setStyle("""
                 -fx-background-color: #172438;
                 -fx-border-color: #26364D;
