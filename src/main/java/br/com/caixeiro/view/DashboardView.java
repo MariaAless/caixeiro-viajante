@@ -284,21 +284,9 @@ public class DashboardView {
 
         VBox.setVgrow(graphView, Priority.ALWAYS);
 
-        Button startButton = new Button("Iniciar simulador");
 
-        startButton.setStyle("""
-                -fx-background-color: #2563EB;
-                -fx-text-fill: white;
-                -fx-font-size: 15px;
-                -fx-font-weight: bold;
-                -fx-padding: 14 28;
-                -fx-background-radius: 8;
-                -fx-cursor: hand;
-                """);
 
         DashboardController controller = new DashboardController();
-
-        controller.configureStartButton(startButton);
 
         controller.configureGraphSelection(
                 graphComboBox,
@@ -307,12 +295,31 @@ public class DashboardView {
                 graphView
         );
 
+        controller.configureDijkstraExecution(
+                runButton,
+                graphComboBox,
+                originComboBox,
+                destinationComboBox,
+                distanceValue,
+                citiesValue,
+                pathValue,
+                simulationStatus
+        );
+
+        controller.configureClearButton(
+                clearButton,
+                distanceValue,
+                citiesValue,
+                pathValue,
+                simulationStatus
+        );
+
         VBox centerContent = new VBox(
                 12,
                 graphTitle,
                 graphDescription,
-                graphView,
-                startButton
+                graphView
+
         );
 
         centerContent.setAlignment(Pos.CENTER);

@@ -1,22 +1,21 @@
 
 package br.com.caixeiro.controller;
 
+import br.com.caixeiro.model.DijkstraResult;
 import br.com.caixeiro.model.Graph;
 import br.com.caixeiro.model.Node;
+import br.com.caixeiro.service.DijkstraService;
 import br.com.caixeiro.service.GraphFactory;
 import br.com.caixeiro.view.GraphView;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+
+import java.util.stream.Collectors;
 
 public class DashboardController {
 
-    public void configureStartButton(Button button) {
-
-        button.setOnAction(event -> {
-            System.out.println("Simulador iniciado!");
-        });
-
-    }
+    private final DijkstraService dijkstraService = new DijkstraService();
 
     public void configureGraphSelection(
             ComboBox<String> graphComboBox,
@@ -44,60 +43,133 @@ public class DashboardController {
         // Atualiza o grafo quando houver uma nova seleção
         graphComboBox.setOnAction(graphEvent -> {
 
-            String selectedGraph = graphComboBox.getValue();
-
-            if (selectedGraph == null) {
-                return;
-            }
-
-            Graph graph = switch (selectedGraph) {
-
-                case "Grafo com 5 cidades" ->
-                        GraphFactory.createFiveNodeGraph();
-
-                case "Grafo com 18 cidades" ->
-                        GraphFactory.createEighteenNodeGraph();
-
-                default -> null;
-            };
+            Graph graph = createGraph(graphComboBox.getValue());
 
             if (graph == null) {
                 return;
             }
 
-            // Atualiza a visualização do grafo
             graphView.updateGraph(graph);
-
-            // Atualiza as cidades disponíveis
             loadCities(graph, originComboBox, destinationComboBox);
-
-            // Limpa os destaques das cidades anteriores
             graphView.updateSelectedCities(null, null);
-
         });
 
         // Carrega as cidades do grafo selecionado inicialmente
-        String selectedGraph = graphComboBox.getValue();
+        Graph graph = createGraph(graphComboBox.getValue());
 
-        if (selectedGraph != null) {
+        if (graph != null) {
+            loadCities(graph, originComboBox, destinationComboBox);
+            graphView.updateSelectedCities(null, null);
+        }
+    }
 
-            Graph graph = switch (selectedGraph) {
+    public void configureDijkstraExecution(
+            Button runButton,
+            ComboBox<String> graphComboBox,
+            ComboBox<String> originComboBox,
+            ComboBox<String> destinationComboBox,
+            Label distanceValue,
+            Label citiesValue,
+            Label pathValue,
+            Label simulationStatus
+    ) {
 
-                case "Grafo com 5 cidades" ->
-                        GraphFactory.createFiveNodeGraph();
+        runButton.setOnAction(event -> {
 
-                case "Grafo com 18 cidades" ->
-                        GraphFactory.createEighteenNodeGraph();
+            String originName = originComboBox.getValue();
+            String destinationName = destinationComboBox.getValue();
 
-                default -> null;
-            };
-
-            if (graph != null) {
-                loadCities(graph, originComboBox, destinationComboBox);
-                graphView.updateSelectedCities(null, null);
+            if (originName == null || destinationName == null) {
+                simulationStatus.setText(
+                        "Status: selecione a origem e o destino."
+                );
+                return;
             }
+
+            Graph graph = createGraph(graphComboBox.getValue());
+
+            if (graph == null) {
+                simulationStatus.setText(
+                        "Status: selecione um grafo válido."
+                );
+                return;
+            }
+
+            Node origin = findNode(graph, originName);
+            Node destination = findNode(graph, destinationName);
+
+            DijkstraResult result = dijkstraService.findShortestPath(
+                    graph,
+                    origin,
+                    destination
+            );
+
+            if (!result.hasPath()) {
+                distanceValue.setText("-- km");
+                citiesValue.setText("0");
+                pathValue.setText("Não existe caminho entre essas cidades.");
+                simulationStatus.setText("Status: caminho não encontrado.");
+                return;
+            }
+
+            String path = result.getPath().stream()
+                    .map(Node::getName)
+                    .collect(Collectors.joining(" → "));
+
+            distanceValue.setText(
+                    formatDistance(result.getDistance()) + " km"
+            );
+
+            citiesValue.setText(
+                    String.valueOf(result.getPath().size())
+            );
+
+            pathValue.setText(path);
+            simulationStatus.setText(
+                    "Status: menor caminho encontrado pelo Dijkstra."
+            );
+        });
+    }
+
+    public void configureClearButton(
+            Button clearButton,
+            Label distanceValue,
+            Label citiesValue,
+            Label pathValue,
+            Label simulationStatus
+    ) {
+
+        clearButton.setOnAction(event -> {
+            distanceValue.setText("-- km");
+            citiesValue.setText("--");
+            pathValue.setText("Aguardando execução");
+            simulationStatus.setText("Status: aguardando execução");
+        });
+    }
+
+    private Graph createGraph(String selectedGraph) {
+        if (selectedGraph == null) {
+            return null;
         }
 
+        return switch (selectedGraph) {
+            case "Grafo com 5 cidades" ->
+                    GraphFactory.createFiveNodeGraph();
+
+            case "Grafo com 18 cidades" ->
+                    GraphFactory.createEighteenNodeGraph();
+
+            default -> null;
+        };
+    }
+
+    private Node findNode(Graph graph, String cityName) {
+        return graph.getNodes().stream()
+                .filter(node -> node.getName().equals(cityName))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Cidade não encontrada.")
+                );
     }
 
     private void loadCities(
@@ -105,19 +177,22 @@ public class DashboardController {
             ComboBox<String> originComboBox,
             ComboBox<String> destinationComboBox
     ) {
-
         originComboBox.getItems().clear();
         destinationComboBox.getItems().clear();
 
         for (Node node : graph.getNodes()) {
-
             String cityName = node.getName();
 
             originComboBox.getItems().add(cityName);
             destinationComboBox.getItems().add(cityName);
-
         }
-
     }
 
+    private String formatDistance(double distance) {
+        if (distance == Math.floor(distance)) {
+            return String.valueOf((int) distance);
+        }
+
+        return String.valueOf(distance);
+    }
 }
