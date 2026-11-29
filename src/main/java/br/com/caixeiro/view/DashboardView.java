@@ -236,27 +236,23 @@ public class DashboardView {
 
         Button runButton = new Button("▶  EXECUTAR SIMULAÇÃO");
 
-        runButton.setStyle("""
-                -fx-background-color: #FFD400;
-                -fx-text-fill: #101522;
-                -fx-font-size: 12px;
-                -fx-font-weight: bold;
-                -fx-padding: 10 16;
-                -fx-background-radius: 4;
-                -fx-cursor: hand;
-                """);
+        styleActionButton(
+                runButton,
+                "#FFD400",
+                "#FFE44D",
+                "#D9B500",
+                "#101522"
+        );
 
         Button clearButton = new Button("LIMPAR");
 
-        clearButton.setStyle("""
-                -fx-background-color: #293B55;
-                -fx-text-fill: #F8FAFC;
-                -fx-font-size: 12px;
-                -fx-font-weight: bold;
-                -fx-padding: 10 16;
-                -fx-background-radius: 4;
-                -fx-cursor: hand;
-                """);
+        styleActionButton(
+                clearButton,
+                "#293B55",
+                "#3B5475",
+                "#1E2D43",
+                "#F8FAFC"
+        );
 
         Label simulationStatus = new Label(
                 "Status: aguardando execução"
@@ -370,13 +366,50 @@ public class DashboardView {
 
     private void styleComboBox(ComboBox<String> comboBox) {
 
-        comboBox.setStyle("""
-                -fx-background-color: #243B5A;
-                -fx-border-color: #3B506B;
-                -fx-border-radius: 4;
-                -fx-background-radius: 4;
-                -fx-font-size: 12px;
-                """);
+        Runnable updateStyle = () -> {
+
+            if (comboBox.isDisabled()) {
+
+                comboBox.setStyle("""
+                        -fx-background-color: #1B2B42;
+                        -fx-border-color: #293B55;
+                        -fx-border-radius: 4;
+                        -fx-background-radius: 4;
+                        -fx-font-size: 12px;
+                        -fx-opacity: 0.75;
+                        """);
+
+            } else if (comboBox.isFocused()) {
+
+                comboBox.setStyle("""
+                        -fx-background-color: #243B5A;
+                        -fx-border-color: #60A5FA;
+                        -fx-border-radius: 4;
+                        -fx-background-radius: 4;
+                        -fx-font-size: 12px;
+                        """);
+
+            } else if (comboBox.isHover()) {
+
+                comboBox.setStyle("""
+                        -fx-background-color: #2B4567;
+                        -fx-border-color: #60A5FA;
+                        -fx-border-radius: 4;
+                        -fx-background-radius: 4;
+                        -fx-font-size: 12px;
+                        """);
+
+            } else {
+
+                comboBox.setStyle("""
+                        -fx-background-color: #243B5A;
+                        -fx-border-color: #3B506B;
+                        -fx-border-radius: 4;
+                        -fx-background-radius: 4;
+                        -fx-font-size: 12px;
+                        """);
+            }
+        };
 
         // Texto da opção selecionada
         comboBox.setButtonCell(new ListCell<>() {
@@ -390,13 +423,12 @@ public class DashboardView {
                         : item);
 
                 setTextFill(Color.web(
-                        empty ? "#94A3B8" : "#F8FAFC"
+                        comboBox.isDisabled()
+                                ? "#64748B"
+                                : empty ? "#94A3B8" : "#F8FAFC"
                 ));
 
-                setStyle("""
-                        -fx-background-color: #243B5A;
-                        -fx-padding: 5 8;
-                        """);
+                setStyle("-fx-background-color: transparent;");
             }
         });
 
@@ -414,8 +446,33 @@ public class DashboardView {
                         -fx-background-color: #243B5A;
                         -fx-padding: 8 10;
                         """);
+
+                setOnMouseEntered(event -> setStyle("""
+                        -fx-background-color: #345579;
+                        -fx-padding: 8 10;
+                        """));
+
+                setOnMouseExited(event -> setStyle("""
+                        -fx-background-color: #243B5A;
+                        -fx-padding: 8 10;
+                        """));
             }
         });
+
+        comboBox.hoverProperty().addListener(
+                (observable, oldValue, newValue) -> updateStyle.run()
+        );
+
+        comboBox.focusedProperty().addListener(
+                (observable, oldValue, newValue) -> updateStyle.run()
+        );
+
+        // CORREÇÃO: não chamar updateItem manualmente
+        comboBox.disabledProperty().addListener(
+                (observable, oldValue, newValue) -> updateStyle.run()
+        );
+
+        updateStyle.run();
     }
 
     // ===== MÉTODOS AUXILIARES =====
@@ -443,6 +500,71 @@ public class DashboardView {
                 """);
 
         return label;
+    }
+
+    // ===== ESTILIZAÇÃO DOS BOTÕES =====
+
+    private void styleActionButton(
+            Button button,
+            String normalColor,
+            String hoverColor,
+            String pressedColor,
+            String textColor
+    ) {
+
+        Runnable updateStyle = () -> {
+
+            String background = button.isDisabled()
+                    ? "#293548"
+                    : normalColor;
+
+            button.setStyle("""
+                    -fx-background-color: %s;
+                    -fx-text-fill: %s;
+                    -fx-font-size: 12px;
+                    -fx-font-weight: bold;
+                    -fx-padding: 10 16;
+                    -fx-background-radius: 4;
+                    -fx-cursor: hand;
+                    -fx-opacity: %s;
+                    """.formatted(
+                    background,
+                    textColor,
+                    button.isDisabled() ? "0.55" : "1.0"
+            ));
+        };
+
+        button.setOnMouseEntered(event -> {
+            if (!button.isDisabled()) {
+                button.setStyle(button.getStyle().replace(
+                        normalColor, hoverColor
+                ));
+            }
+        });
+
+        button.setOnMouseExited(event -> updateStyle.run());
+
+        button.setOnMousePressed(event -> {
+            if (!button.isDisabled()) {
+                button.setStyle(button.getStyle().replace(
+                        hoverColor, pressedColor
+                ));
+            }
+        });
+
+        button.setOnMouseReleased(event -> {
+            if (!button.isDisabled()) {
+                button.setStyle(button.getStyle().replace(
+                        pressedColor, hoverColor
+                ));
+            }
+        });
+
+        button.disabledProperty().addListener(
+                (observable, oldValue, newValue) -> updateStyle.run()
+        );
+
+        updateStyle.run();
     }
 
     public Parent getRoot() {

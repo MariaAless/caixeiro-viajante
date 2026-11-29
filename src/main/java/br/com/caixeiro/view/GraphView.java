@@ -1,10 +1,10 @@
-
 package br.com.caixeiro.view;
 
 import br.com.caixeiro.model.DijkstraResult;
 import br.com.caixeiro.model.Edge;
 import br.com.caixeiro.model.Graph;
 import br.com.caixeiro.model.Node;
+import javafx.animation.*;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -13,6 +13,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,6 +34,12 @@ public class GraphView extends Pane {
 
     private List<Node> shortestPath = List.of();
 
+    private Timeline truckAnimation;
+    private PostalTruckView postalTruck;
+
+    private final Pane graphLayer = new Pane();
+    private final Pane truckLayer = new Pane();
+
     public GraphView(Graph graph) {
         this.graph = graph;
 
@@ -41,13 +48,20 @@ public class GraphView extends Pane {
 
         setStyle("-fx-background-color: #101A2B;");
 
-        widthProperty().addListener(
-                (observable, oldValue, newValue) -> render()
-        );
+        graphLayer.setMouseTransparent(true);
+        truckLayer.setMouseTransparent(true);
+        truckLayer.setPickOnBounds(false);
 
-        heightProperty().addListener(
-                (observable, oldValue, newValue) -> render()
-        );
+        graphLayer.prefWidthProperty().bind(widthProperty());
+        graphLayer.prefHeightProperty().bind(heightProperty());
+        truckLayer.prefWidthProperty().bind(widthProperty());
+        truckLayer.prefHeightProperty().bind(heightProperty());
+
+        // graphLayer embaixo, truckLayer em cima (ordem de inserção)
+        getChildren().addAll(graphLayer, truckLayer);
+
+        widthProperty().addListener((obs, oldV, newV) -> render());
+        heightProperty().addListener((obs, oldV, newV) -> render());
 
         render();
     }
@@ -89,7 +103,7 @@ public class GraphView extends Pane {
     }
 
     private void render() {
-        getChildren().clear();
+        graphLayer.getChildren().clear();
 
         double width = getWidth();
         double height = getHeight();
@@ -98,8 +112,14 @@ public class GraphView extends Pane {
             return;
         }
 
-        Map<Node, Point2D> positions =
+        Map<String, Point2D> positions =
                 calculatePositions(width, height);
+
+        Set<String> pathIds = new HashSet<>();
+
+        for (Node pathNode : shortestPath) {
+            pathIds.add(pathNode.getId());
+        }
 
         Set<String> highlightedEdges = new HashSet<>();
 
@@ -115,8 +135,8 @@ public class GraphView extends Pane {
         // Draw edges before nodes
         for (Edge edge : graph.getEdges()) {
 
-            Point2D source = positions.get(edge.getSource());
-            Point2D destination = positions.get(edge.getDestination());
+            Point2D source = positions.get(edge.getSource().getId());
+            Point2D destination = positions.get(edge.getDestination().getId());
 
             if (source == null || destination == null) {
                 continue;
@@ -141,7 +161,7 @@ public class GraphView extends Pane {
 
             line.setStrokeWidth(isHighlighted ? 5 : 2);
 
-            getChildren().add(line);
+            graphLayer.getChildren().add(line);
 
             // Draw edge weight
             double midX = (source.getX() + destination.getX()) / 2;
@@ -161,13 +181,13 @@ public class GraphView extends Pane {
             weightLabel.setX(midX + 5);
             weightLabel.setY(midY - 5);
 
-            getChildren().add(weightLabel);
+            graphLayer.getChildren().add(weightLabel);
         }
 
         // Draw nodes after edges
         for (Node node : graph.getNodes()) {
 
-            Point2D position = positions.get(node);
+            Point2D position = positions.get(node.getId());
 
             if (position == null) {
                 continue;
@@ -183,7 +203,7 @@ public class GraphView extends Pane {
                 circle.setFill(Color.web("#2563EB"));
             } else if (node.getName().equals(destinationCity)) {
                 circle.setFill(Color.web("#F59E0B"));
-            } else if (shortestPath.contains(node)) {
+            } else if (pathIds.contains(node.getId())) {
                 circle.setFill(Color.web("#22C55E"));
             } else {
                 circle.setFill(Color.web("#2563EB"));
@@ -212,8 +232,9 @@ public class GraphView extends Pane {
                             + nodeLabel.getLayoutBounds().getHeight() / 4
             );
 
-            getChildren().addAll(circle, nodeLabel);
+            graphLayer.getChildren().addAll(circle, nodeLabel);
         }
+
     }
 
     private String getEdgeKey(Node first, Node second) {
@@ -226,11 +247,11 @@ public class GraphView extends Pane {
                 : secondId + "-" + firstId;
     }
 
-    private Map<Node, Point2D> calculatePositions(
+    private Map<String, Point2D> calculatePositions(
             double width,
             double height
     ) {
-        Map<Node, Point2D> positions = new HashMap<>();
+        Map<String, Point2D> positions = new HashMap<>();
 
         Map<String, Point2D> layout = graph.getNodes().size() == 5
                 ? getFiveNodeLayout()
@@ -253,7 +274,7 @@ public class GraphView extends Pane {
             double y = PADDING
                     + normalizedPosition.getY() * availableHeight;
 
-            positions.put(node, new Point2D(x, y));
+            positions.put(node.getId(), new Point2D(x, y));
         }
 
         return positions;
@@ -298,5 +319,93 @@ public class GraphView extends Pane {
         }
 
         return String.valueOf(weight);
+    }
+
+
+    // ANIMAÇÃO DO CAMINHÃO DOS CORREIOS
+
+
+    public void animateRoute(List<Node> route) {
+
+        stopTruckAnimation();
+
+        if (route == null || route.isEmpty()) {
+            return;
+        }
+
+        Map<String, Point2D> positions =
+                calculatePositions(getWidth(), getHeight());
+
+        Point2D initialPosition = positions.get(route.get(0).getId());
+
+        System.out.println("[TRUCK] rota size=" + route.size()
+                + " | largura=" + getWidth() + " altura=" + getHeight()
+                + " | pos inicial=" + initialPosition);
+
+        if (initialPosition == null) {
+            System.out.println("[TRUCK] ERRO: primeiro no da rota nao esta em positions");
+            return;
+        }
+
+        postalTruck = new PostalTruckView();
+
+        double truckXOffset = 38;
+        double truckYOffset = -32;
+
+        postalTruck.setLayoutX(initialPosition.getX() + truckXOffset);
+        postalTruck.setLayoutY(initialPosition.getY() + truckYOffset);
+
+        // Adiciona o caminhão à camada dedicada
+        truckLayer.getChildren().add(postalTruck);
+        postalTruck.toFront();
+
+        if (route.size() < 2) {
+            return;
+        }
+
+        truckAnimation = new Timeline();
+        truckAnimation.getKeyFrames().add(
+                new KeyFrame(
+                        Duration.ZERO,
+                        new KeyValue(postalTruck.layoutXProperty(), initialPosition.getX() + truckXOffset),
+                        new KeyValue(postalTruck.layoutYProperty(), initialPosition.getY() + truckYOffset)
+                )
+        );
+
+        double durationPerEdge = 1200;
+
+        for (int i = 1; i < route.size(); i++) {
+
+            Point2D position = positions.get(route.get(i).getId());
+
+            if (position == null) {
+                System.out.println("[TRUCK] ERRO: no sem posicao: " + route.get(i).getName());
+                stopTruckAnimation();
+                return;
+            }
+
+            truckAnimation.getKeyFrames().add(
+                    new KeyFrame(
+                            Duration.millis(i * durationPerEdge),
+                            new KeyValue(postalTruck.layoutXProperty(), position.getX() + truckXOffset),
+                            new KeyValue(postalTruck.layoutYProperty(), position.getY() + truckYOffset)
+                    )
+            );
+        }
+
+        truckAnimation.playFromStart();
+    }
+
+    public void stopTruckAnimation() {
+
+        if (truckAnimation != null) {
+            truckAnimation.stop();
+            truckAnimation = null;
+        }
+
+        if (postalTruck != null) {
+            truckLayer.getChildren().remove(postalTruck);
+            postalTruck = null;
+        }
     }
 }

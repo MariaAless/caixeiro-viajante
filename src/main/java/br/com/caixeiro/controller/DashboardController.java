@@ -140,8 +140,7 @@ public class DashboardController {
     ) {
 
         runButton.setOnAction(event -> {
-
-            // Remove o destaque da execução anterior
+            graphView.stopTruckAnimation();
             graphView.highlightShortestPath(null);
 
             String selectedAlgorithm = algorithmComboBox.getValue();
@@ -280,6 +279,8 @@ public class DashboardController {
 
         // Destaca o menor caminho no grafo
         graphView.highlightShortestPath(result);
+
+        graphView.animateRoute(result.getPath());
     }
 
     // ==================================================
@@ -337,8 +338,9 @@ public class DashboardController {
                 "Status: circuito encontrado pela Força Bruta."
         );
 
-        // Destaca o circuito encontrado no grafo
+        System.out.println("[TSP] chegou na animacao, path=" + result.getPath().size());
         graphView.highlightTour(result.getPath());
+        graphView.animateRoute(result.getPath());
     }
 
     // ==================================================
@@ -355,6 +357,7 @@ public class DashboardController {
     ) {
 
         clearButton.setOnAction(event -> {
+            graphView.stopTruckAnimation();
 
             distanceValue.setText("-- km");
             citiesValue.setText("--");
