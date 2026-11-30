@@ -64,13 +64,32 @@ class BruteForceServiceTest {
     }
 
     @Test
-    void shouldFindShortestPossibleTour() {
+    void shouldReturnDistanceEqualToSumOfPathEdges() {
         Graph graph = GraphFactory.createFiveNodeGraph();
         Node start = graph.getNodes().get(0);
 
         TspResult result = service.findShortestTour(graph, start);
 
-        assertEquals(15.0, result.getDistance());
+        double sum = 0;
+
+        for (int i = 0; i < result.getPath().size() - 1; i++) {
+            Node from = result.getPath().get(i);
+            Node to = result.getPath().get(i + 1);
+
+            double weight = graph.getEdges().stream()
+                    .filter(edge ->
+                            (edge.getSource().equals(from)
+                                    && edge.getDestination().equals(to))
+                                    || (edge.getSource().equals(to)
+                                    && edge.getDestination().equals(from)))
+                    .mapToDouble(edge -> edge.getWeight())
+                    .min()
+                    .orElseThrow();
+
+            sum += weight;
+        }
+
+        assertEquals(sum, result.getDistance());
     }
 
     @Test
@@ -102,6 +121,33 @@ class BruteForceServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> service.findShortestTour(graph, outsideNode)
+        );
+    }
+    @Test
+    void shouldFindShortestTourInEighteenCityGraph() {
+        Graph graph = GraphFactory.createEighteenNodeGraph();
+        Node start = graph.getNodes().get(0);
+
+        TspResult result = service.findShortestTour(graph, start);
+
+        assertTrue(result.hasTour());
+        assertEquals(19, result.getPath().size());
+        assertEquals(398.0, result.getDistance());
+    }
+
+    @Test
+    void shouldRejectNullArguments() {
+        Graph graph = GraphFactory.createFiveNodeGraph();
+        Node start = graph.getNodes().get(0);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.findShortestTour(null, start)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.findShortestTour(graph, null)
         );
     }
 }
