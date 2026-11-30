@@ -386,7 +386,11 @@ public class DashboardController {
                 origin
         );
 
-        long elapsedMs = (System.nanoTime() - startTime) / 1_000_000;
+        long elapsedNanos = System.nanoTime() - startTime;
+
+String elapsedText = elapsedNanos < 1_000_000
+        ? (elapsedNanos / 1_000) + " µs"
+        : (elapsedNanos / 1_000_000) + " ms";
 
         if (!result.hasTour()) {
 
@@ -425,7 +429,7 @@ public class DashboardController {
                         + " permutações testadas, "
                         + result.getValidTours()
                         + " circuitos válidos, em "
-                        + elapsedMs + " ms."
+                        + elapsedText + "."
         );
 
         graphView.highlightTour(result.getPath());
