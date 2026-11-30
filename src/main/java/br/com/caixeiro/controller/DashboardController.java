@@ -15,6 +15,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 
 import java.util.stream.Collectors;
+import java.util.List;
 
 public class DashboardController {
 
@@ -73,6 +74,10 @@ public class DashboardController {
                     destinationComboBox
             );
 
+            // Evita manter uma cidade do grafo anterior selecionada
+            originComboBox.setValue(null);
+            destinationComboBox.setValue(null);
+
             graphView.updateSelectedCities(null, null);
         });
 
@@ -120,6 +125,72 @@ public class DashboardController {
                 BRUTE_FORCE.equals(algorithmComboBox.getValue());
 
         destinationComboBox.setDisable(isBruteForce);
+    }
+    // ==================================================
+    // DISPONIBILIDADE DA FORÇA BRUTA
+    // ==================================================
+
+    // Em grafos grandes a Força Bruta é inviável (n! permutações):
+    // só o Dijkstra fica disponível e um aviso é exibido.
+    public void configureAlgorithmAvailability(
+            ComboBox<String> graphComboBox,
+            ComboBox<String> algorithmComboBox,
+            Label algorithmNotice
+    ) {
+
+        Runnable update = () -> {
+
+            Graph graph = createGraph(graphComboBox.getValue());
+
+            int cities = graph == null ? 0 : graph.getNodes().size();
+
+            boolean bruteForceViable =
+                    cities <= BruteForceService.PERMUTATION_LIMIT;
+
+            List<String> options = bruteForceViable
+                    ? List.of(DIJKSTRA, BRUTE_FORCE)
+                    : List.of(DIJKSTRA);
+
+            String previous = algorithmComboBox.getValue();
+
+            algorithmComboBox.getItems().setAll(options);
+
+            algorithmComboBox.setValue(
+                    options.contains(previous) ? previous : DIJKSTRA
+            );
+
+            algorithmNotice.setText(
+                    "Força Bruta indisponível com " + cities
+                            + " cidades: seriam " + (cities - 1) + "! = "
+                            + factorialText(cities - 1)
+                            + " permutações. Use o Dijkstra."
+            );
+
+            algorithmNotice.setVisible(!bruteForceViable);
+            algorithmNotice.setManaged(!bruteForceViable);
+        };
+
+        graphComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> update.run()
+        );
+
+        update.run();
+    }
+
+    // Escreve n! em notação científica, ex.: 3,6 × 10^14
+    private String factorialText(int n) {
+
+        double factorial = 1;
+
+        for (int i = 2; i <= n; i++) {
+            factorial *= i;
+        }
+
+        int exponent = (int) Math.floor(Math.log10(factorial));
+        double mantissa = factorial / Math.pow(10, exponent);
+
+        return String.format("%.1f", mantissa).replace('.', ',')
+                + " × 10^" + exponent;
     }
 
     // ==================================================
@@ -297,10 +368,25 @@ public class DashboardController {
             GraphView graphView
     ) {
 
+        // Proteção: a interface já desabilita a opção, mas garantimos aqui
+        if (graph.getNodes().size() > BruteForceService.PERMUTATION_LIMIT) {
+
+            simulationStatus.setText(
+                    "Status: Força Bruta inviável para "
+                            + graph.getNodes().size() + " cidades."
+            );
+
+            return;
+        }
+
+        long startTime = System.nanoTime();
+
         TspResult result = bruteForceService.findShortestTour(
                 graph,
                 origin
         );
+
+        long elapsedMs = (System.nanoTime() - startTime) / 1_000_000;
 
         if (!result.hasTour()) {
 
@@ -335,10 +421,13 @@ public class DashboardController {
         pathValue.setText(path);
 
         simulationStatus.setText(
-                "Status: circuito encontrado pela Força Bruta."
+                "Status: " + result.getEvaluatedPermutations()
+                        + " permutações testadas, "
+                        + result.getValidTours()
+                        + " circuitos válidos, em "
+                        + elapsedMs + " ms."
         );
 
-        System.out.println("[TSP] chegou na animacao, path=" + result.getPath().size());
         graphView.highlightTour(result.getPath());
         graphView.animateRoute(result.getPath());
     }

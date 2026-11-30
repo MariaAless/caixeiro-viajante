@@ -68,6 +68,7 @@ public class GraphView extends Pane {
     }
 
     public void updateGraph(Graph graph) {
+        stopTruckAnimation();
         this.graph = graph;
         this.shortestPath = List.of();
         render();
@@ -77,6 +78,7 @@ public class GraphView extends Pane {
             String originCity,
             String destinationCity
     ) {
+        stopTruckAnimation();
         this.originCity = originCity;
         this.destinationCity = destinationCity;
         this.shortestPath = List.of();
@@ -339,12 +341,7 @@ public class GraphView extends Pane {
 
         Point2D initialPosition = positions.get(route.get(0).getId());
 
-        System.out.println("[TRUCK] rota size=" + route.size()
-                + " | largura=" + getWidth() + " altura=" + getHeight()
-                + " | pos inicial=" + initialPosition);
-
         if (initialPosition == null) {
-            System.out.println("[TRUCK] ERRO: primeiro no da rota nao esta em positions");
             return;
         }
 
@@ -380,7 +377,6 @@ public class GraphView extends Pane {
             Point2D position = positions.get(route.get(i).getId());
 
             if (position == null) {
-                System.out.println("[TRUCK] ERRO: no sem posicao: " + route.get(i).getName());
                 stopTruckAnimation();
                 return;
             }

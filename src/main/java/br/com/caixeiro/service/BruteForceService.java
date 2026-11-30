@@ -1,4 +1,3 @@
-
 package br.com.caixeiro.service;
 
 import br.com.caixeiro.model.Edge;
@@ -7,13 +6,21 @@ import br.com.caixeiro.model.Node;
 import br.com.caixeiro.model.TspResult;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
+/**
+ * Caixeiro-Viajante por força bruta: gera todas as permutações das
+ * cidades (com a origem fixa), calcula o custo de cada circuito e
+ * guarda o menor. Complexidade O(n!), por isso há um limite de cidades.
+ */
 public class BruteForceService {
+
+    // 10! = 3,6 milhões de permutações (menos de 1 segundo).
+    // Acima disso o tempo cresce de forma fatorial e se torna inviável.
+    public static final int PERMUTATION_LIMIT = 11;
 
     public TspResult findShortestTour(Graph graph, Node start) {
 
@@ -29,30 +36,43 @@ public class BruteForceService {
             );
         }
 
+        if (graph.getNodes().size() > PERMUTATION_LIMIT) {
+            throw new IllegalArgumentException(
+                    "Too many cities for brute force. Limit: "
+                            + PERMUTATION_LIMIT
+            );
+        }
+
         Map<Node, Map<Node, Double>> adjacency = buildAdjacency(graph);
 
-        List<Node> currentPath = new ArrayList<>();
-        Set<Node> visited = new HashSet<>();
+        // A origem fica fixa; só as demais cidades são permutadas
+        List<Node> others = new ArrayList<>(graph.getNodes());
+        others.remove(start);
 
-        List<Node> bestPath = new ArrayList<>();
-        double[] bestDistance = {Double.POSITIVE_INFINITY};
+        Search search = new Search();
 
-        currentPath.add(start);
-        visited.add(start);
+        permute(others.toArray(new Node[0]), 0, start, adjacency, search);
 
-        searchTours(
-                start,
-                start,
-                graph.getNodes().size(),
-                adjacency,
-                currentPath,
-                visited,
-                bestPath,
-                bestDistance,
-                0
+        if (search.bestOrder == null) {
+            return new TspResult(
+                    List.of(),
+                    Double.POSITIVE_INFINITY,
+                    search.evaluated,
+                    search.valid
+            );
+        }
+
+        List<Node> path = new ArrayList<>();
+        path.add(start);
+        path.addAll(Arrays.asList(search.bestOrder));
+        path.add(start);
+
+        return new TspResult(
+                path,
+                search.bestDistance,
+                search.evaluated,
+                search.valid
         );
-
-        return new TspResult(bestPath, bestDistance[0]);
     }
 
     private Map<Node, Map<Node, Double>> buildAdjacency(Graph graph) {
@@ -70,88 +90,78 @@ public class BruteForceService {
             double weight = edge.getWeight();
 
             // Grafo não direcionado: registra os dois sentidos
-            adjacency.get(source).merge(
-                    destination,
-                    weight,
-                    Math::min
-            );
-
-            adjacency.get(destination).merge(
-                    source,
-                    weight,
-                    Math::min
-            );
+            adjacency.get(source).merge(destination, weight, Math::min);
+            adjacency.get(destination).merge(source, weight, Math::min);
         }
 
         return adjacency;
     }
 
-    private void searchTours(
+    private void permute(
+            Node[] cities,
+            int index,
             Node start,
-            Node current,
-            int totalNodes,
             Map<Node, Map<Node, Double>> adjacency,
-            List<Node> currentPath,
-            Set<Node> visited,
-            List<Node> bestPath,
-            double[] bestDistance,
-            double currentDistance
+            Search search
     ) {
 
-        // Todas as cidades foram visitadas
-        if (visited.size() == totalNodes) {
+        // Permutação completa: calcula o custo do circuito
+        if (index == cities.length) {
 
-            // Verifica se existe conexão de retorno à origem
-            Double returnWeight = adjacency.get(current).get(start);
+            search.evaluated++;
+
+            double total = 0;
+            Node previous = start;
+
+            for (Node city : cities) {
+
+                Double weight = adjacency.get(previous).get(city);
+
+                // Aresta inexistente: permutação inválida
+                if (weight == null) {
+                    return;
+                }
+
+                total += weight;
+                previous = city;
+            }
+
+            Double returnWeight = adjacency.get(previous).get(start);
 
             if (returnWeight == null) {
                 return;
             }
 
-            double totalDistance = currentDistance + returnWeight;
+            total += returnWeight;
+            search.valid++;
 
-            // Atualiza a melhor solução encontrada
-            if (totalDistance < bestDistance[0]) {
-
-                bestDistance[0] = totalDistance;
-
-                bestPath.clear();
-                bestPath.addAll(currentPath);
-                bestPath.add(start);
+            if (total < search.bestDistance) {
+                search.bestDistance = total;
+                search.bestOrder = cities.clone();
             }
 
             return;
         }
 
-        // Experimenta todas as cidades ainda não visitadas
-        for (Node next : adjacency.get(current).keySet()) {
+        // Troca cada cidade para a posição atual e permuta o restante
+        for (int i = index; i < cities.length; i++) {
 
-            if (visited.contains(next)) {
-                continue;
-            }
-
-            double weight = adjacency.get(current).get(next);
-
-            // Escolhe a próxima cidade
-            visited.add(next);
-            currentPath.add(next);
-
-            // Continua procurando o circuito
-            searchTours(
-                    start,
-                    next,
-                    totalNodes,
-                    adjacency,
-                    currentPath,
-                    visited,
-                    bestPath,
-                    bestDistance,
-                    currentDistance + weight
-            );
-
-            // Backtracking: desfaz a escolha anterior
-            currentPath.remove(currentPath.size() - 1);
-            visited.remove(next);
+            swap(cities, index, i);
+            permute(cities, index + 1, start, adjacency, search);
+            swap(cities, index, i);
         }
+    }
+
+    private void swap(Node[] cities, int first, int second) {
+        Node temp = cities[first];
+        cities[first] = cities[second];
+        cities[second] = temp;
+    }
+
+    private static class Search {
+        Node[] bestOrder;
+        double bestDistance = Double.POSITIVE_INFINITY;
+        long evaluated;
+        long valid;
     }
 }

@@ -1,4 +1,3 @@
-
 package br.com.caixeiro.service;
 
 import br.com.caixeiro.model.Graph;
@@ -54,7 +53,7 @@ class BruteForceServiceTest {
     }
 
     @Test
-    void shouldCalculateTotalDistance() {
+    void shouldFindShortestPossibleTour() {
         Graph graph = GraphFactory.createFiveNodeGraph();
         Node start = graph.getNodes().get(0);
 
@@ -93,6 +92,48 @@ class BruteForceServiceTest {
     }
 
     @Test
+    void shouldTestEveryPermutationOfFiveCityGraph() {
+        Graph graph = GraphFactory.createFiveNodeGraph();
+        Node start = graph.getNodes().get(0);
+
+        TspResult result = service.findShortestTour(graph, start);
+
+        // 4 cidades permutadas = 4! = 24 permutações
+        assertEquals(24, result.getEvaluatedPermutations());
+        assertEquals(8, result.getValidTours());
+    }
+
+    @Test
+    void shouldMatchSlideExampleWithFourCities() {
+
+        // Exemplo do slide: 6 circuitos, o melhor custa 11
+        Graph graph = new Graph();
+
+        Node v1 = new Node("1", "v1");
+        Node v2 = new Node("2", "v2");
+        Node v3 = new Node("3", "v3");
+        Node v4 = new Node("4", "v4");
+
+        graph.addNode(v1);
+        graph.addNode(v2);
+        graph.addNode(v3);
+        graph.addNode(v4);
+
+        graph.addEdge(v1, v2, 1);
+        graph.addEdge(v1, v3, 4);
+        graph.addEdge(v1, v4, 6);
+        graph.addEdge(v2, v3, 2);
+        graph.addEdge(v2, v4, 3);
+        graph.addEdge(v3, v4, 3);
+
+        TspResult result = service.findShortestTour(graph, v1);
+
+        assertEquals(11.0, result.getDistance());
+        assertEquals(6, result.getEvaluatedPermutations());
+        assertEquals(6, result.getValidTours());
+    }
+
+    @Test
     void shouldReturnNoTourWhenGraphHasNoHamiltonianCycle() {
         Graph graph = new Graph();
 
@@ -123,17 +164,6 @@ class BruteForceServiceTest {
                 () -> service.findShortestTour(graph, outsideNode)
         );
     }
-    @Test
-    void shouldFindShortestTourInEighteenCityGraph() {
-        Graph graph = GraphFactory.createEighteenNodeGraph();
-        Node start = graph.getNodes().get(0);
-
-        TspResult result = service.findShortestTour(graph, start);
-
-        assertTrue(result.hasTour());
-        assertEquals(19, result.getPath().size());
-        assertEquals(398.0, result.getDistance());
-    }
 
     @Test
     void shouldRejectNullArguments() {
@@ -148,6 +178,17 @@ class BruteForceServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> service.findShortestTour(graph, null)
+        );
+    }
+
+    @Test
+    void shouldRejectGraphLargerThanPermutationLimit() {
+        Graph graph = GraphFactory.createEighteenNodeGraph();
+        Node start = graph.getNodes().get(0);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.findShortestTour(graph, start)
         );
     }
 }

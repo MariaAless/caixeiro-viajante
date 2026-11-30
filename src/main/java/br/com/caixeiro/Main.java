@@ -14,14 +14,14 @@ public class Main extends Application {
 
         Scene scene = new Scene(
                 dashboard.getRoot(),
-                1000,
-                650
+                1280,
+                760
         );
 
-        stage.setTitle("Simulador de Rotas Inteligentes");
+        stage.setTitle("Nexo Postal: Simulador de Rotas");
         stage.setScene(scene);
-        stage.setMinWidth(800);
-        stage.setMinHeight(550);
+        stage.setMinWidth(1100);
+        stage.setMinHeight(650);
         stage.show();
     }
 

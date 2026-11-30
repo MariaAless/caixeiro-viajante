@@ -118,6 +118,18 @@ public class DashboardView {
 
         styleComboBox(algorithmComboBox);
 
+        Label algorithmNotice = new Label();
+
+        algorithmNotice.setStyle("""
+                -fx-font-size: 11px;
+                -fx-text-fill: #FBBF24;
+                """);
+
+        algorithmNotice.setWrapText(true);
+        algorithmNotice.setMaxWidth(Double.MAX_VALUE);
+        algorithmNotice.setVisible(false);
+        algorithmNotice.setManaged(false);
+
         Label originLabel = createFieldLabel("Cidade de origem");
 
         ComboBox<String> originComboBox = new ComboBox<>();
@@ -146,6 +158,7 @@ public class DashboardView {
                 graphComboBox,
                 algorithmLabel,
                 algorithmComboBox,
+                algorithmNotice,
                 originLabel,
                 originComboBox,
                 destinationLabel,
@@ -337,6 +350,12 @@ public class DashboardView {
         controller.configureAlgorithmSelection(
                 algorithmComboBox,
                 destinationComboBox
+        );
+
+        controller.configureAlgorithmAvailability(
+                graphComboBox,
+                algorithmComboBox,
+                algorithmNotice
         );
 
         controller.configureSimulationExecution(
