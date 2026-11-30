@@ -25,7 +25,7 @@ import java.util.Set;
 public class GraphView extends Pane {
 
     private static final double NODE_RADIUS = 18;
-    private static final double PADDING = 35;
+    private static final double PADDING = 85;
 
     private String originCity;
     private String destinationCity;
@@ -35,6 +35,7 @@ public class GraphView extends Pane {
     private List<Node> shortestPath = List.of();
 
     private Timeline truckAnimation;
+    private Animation arrivalAnimation;
     private PostalTruckView postalTruck;
 
     private final Pane graphLayer = new Pane();
@@ -200,7 +201,7 @@ public class GraphView extends Pane {
             );
 
             if (node.getName().equals(originCity)) {
-                circle.setFill(Color.web("#2563EB"));
+                circle.setFill(Color.web("#00D6B9"));
             } else if (node.getName().equals(destinationCity)) {
                 circle.setFill(Color.web("#F59E0B"));
             } else if (pathIds.contains(node.getId())) {
@@ -349,8 +350,8 @@ public class GraphView extends Pane {
 
         postalTruck = new PostalTruckView();
 
-        double truckXOffset = 38;
-        double truckYOffset = -32;
+        double truckXOffset = 30;
+        double truckYOffset = -26;
 
         postalTruck.setLayoutX(initialPosition.getX() + truckXOffset);
         postalTruck.setLayoutY(initialPosition.getY() + truckYOffset);
@@ -393,7 +394,134 @@ public class GraphView extends Pane {
             );
         }
 
+        Point2D destinationPosition =
+                positions.get(route.get(route.size() - 1).getId());
+
+        // Rota fechada = circuito do caixeiro-viajante
+        boolean isCircuit = route.size() > 2
+                && route.get(0).getId()
+                .equals(route.get(route.size() - 1).getId());
+
+        truckAnimation.setOnFinished(event ->
+                playArrivalAnimation(destinationPosition, isCircuit)
+        );
+
         truckAnimation.playFromStart();
+    }
+    private void playArrivalAnimation(Point2D center, boolean isCircuit) {
+
+        if (center == null || postalTruck == null) {
+            return;
+        }
+
+        ParallelTransition arrival = new ParallelTransition();
+
+        // 1) Ondas de pulso no destino
+        for (int i = 0; i < 3; i++) {
+
+            Circle ring = new Circle(
+                    center.getX(),
+                    center.getY(),
+                    NODE_RADIUS
+            );
+
+            ring.setFill(Color.TRANSPARENT);
+            ring.setStroke(Color.web("#FFD400"));
+            ring.setStrokeWidth(5);
+            ring.setMouseTransparent(true);
+
+            truckLayer.getChildren().add(ring);
+
+            ScaleTransition grow =
+                    new ScaleTransition(Duration.millis(1400), ring);
+            grow.setFromX(1);
+            grow.setFromY(1);
+            grow.setToX(4.5);
+            grow.setToY(4.5);
+            grow.setInterpolator(Interpolator.EASE_OUT);
+
+            FadeTransition fade =
+                    new FadeTransition(Duration.millis(1400), ring);
+            fade.setFromValue(0.9);
+            fade.setToValue(0);
+
+            ParallelTransition wave = new ParallelTransition(grow, fade);
+            wave.setDelay(Duration.millis(i * 350L));
+
+            arrival.getChildren().add(wave);
+        }
+
+        // 2) Pulinhos do caminhão
+        ScaleTransition bounce =
+                new ScaleTransition(Duration.millis(240), postalTruck);
+        bounce.setFromX(1);
+        bounce.setFromY(1);
+        bounce.setToX(1.4);
+        bounce.setToY(1.4);
+        bounce.setCycleCount(6);
+        bounce.setAutoReverse(true);
+
+        arrival.getChildren().add(bounce);
+
+        // 3) Mensagem flutuante
+        Text message = new Text(
+                isCircuit ? "CIRCUITO CONCLUÍDO!" : "ENTREGUE!"
+        );
+
+        message.setFont(Font.font("Arial", FontWeight.BOLD, 22));
+        message.setFill(Color.web("#FFD400"));
+        message.setMouseTransparent(true);
+        message.setOpacity(0);
+
+        double messageWidth = message.getLayoutBounds().getWidth();
+
+        // Se o nó está muito no topo, a mensagem aparece embaixo
+        boolean above = center.getY() > 100;
+
+        double messageX = Math.max(
+                5,
+                Math.min(
+                        getWidth() - messageWidth - 5,
+                        center.getX() - messageWidth / 2
+                )
+        );
+
+        message.setX(messageX);
+        message.setY(
+                above
+                        ? center.getY() - NODE_RADIUS - 18
+                        : center.getY() + NODE_RADIUS + 32
+        );
+
+        truckLayer.getChildren().add(message);
+
+        FadeTransition messageIn =
+                new FadeTransition(Duration.millis(300), message);
+        messageIn.setFromValue(0);
+        messageIn.setToValue(1);
+
+        TranslateTransition messageMove =
+                new TranslateTransition(Duration.millis(2200), message);
+        messageMove.setByY(above ? -40 : 40);
+
+        FadeTransition messageOut =
+                new FadeTransition(Duration.millis(500), message);
+        messageOut.setDelay(Duration.millis(1700));
+        messageOut.setFromValue(1);
+        messageOut.setToValue(0);
+
+        arrival.getChildren().addAll(messageIn, messageMove, messageOut);
+
+        // Ao terminar, remove os efeitos e mantém só o caminhão
+        arrival.setOnFinished(event -> {
+            truckLayer.getChildren().removeIf(
+                    child -> child != postalTruck
+            );
+            arrivalAnimation = null;
+        });
+
+        arrivalAnimation = arrival;
+        arrival.play();
     }
 
     public void stopTruckAnimation() {
@@ -403,9 +531,13 @@ public class GraphView extends Pane {
             truckAnimation = null;
         }
 
-        if (postalTruck != null) {
-            truckLayer.getChildren().remove(postalTruck);
-            postalTruck = null;
+        if (arrivalAnimation != null) {
+            arrivalAnimation.stop();
+            arrivalAnimation = null;
         }
+
+        // A camada só contém o caminhão e os efeitos de chegada
+        truckLayer.getChildren().clear();
+        postalTruck = null;
     }
 }

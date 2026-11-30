@@ -13,6 +13,7 @@ import javafx.scene.text.Text;
  * Visual representation of the postal delivery truck.
  */
 public class PostalTruckView extends Group {
+    private static final double TRUCK_SCALE = 0.8;
 
     public PostalTruckView() {
         Rectangle body = new Rectangle(-48, -24, 72, 42);
@@ -57,7 +58,7 @@ public class PostalTruckView extends Group {
             wheel.setStrokeWidth(3);
         }
 
-        getChildren().addAll(
+        Group truck = new Group(
                 body,
                 cabin,
                 window,
@@ -66,6 +67,11 @@ public class PostalTruckView extends Group {
                 frontWheel,
                 backWheel
         );
+
+        truck.setScaleX(TRUCK_SCALE);
+        truck.setScaleY(TRUCK_SCALE);
+
+        getChildren().add(truck);
 
         setManaged(false);
         setMouseTransparent(true);
